@@ -86,6 +86,34 @@ tests/             tests pytest
 
 Chaque garde-fou a été validé en réintroduisant volontairement la fuite correspondante : le test échoue.
 
+## Bonus 1 — Automatisation et modèle réutilisable
+
+Un seul script reproduit tout le travail : téléchargement, nettoyage, variables, recherche d'hyperparamètres,
+sélection, évaluation et sauvegarde.
+
+```powershell
+python -m src.pipeline                 # complet (~4 à 7 min selon la machine)
+python -m src.pipeline --n-iter 5      # recherche plus courte
+python -m src.pipeline --skip-download # hors ligne, avec les CSV déjà présents
+```
+
+Il produit `data/processed/results_clean.csv`, `models/best_model.joblib`, `models/proba_model.joblib` et
+`models/metrics.json`. Vérifié : il retrouve **exactement** les hyperparamètres et les métriques du notebook 05
+(graines aléatoires fixées).
+
+Le modèle sauvegardé se réutilise sans réentraînement :
+
+```python
+from src.predict import Predictor
+
+predictor = Predictor()  # charge models/proba_model.joblib et l'état actuel des équipes
+predictor.predict_proba("France", "Brazil", neutral=True, tournament="FIFA World Cup")
+# {'A': ..., 'D': ..., 'H': ...}
+```
+
+L'« état actuel » d'une équipe (forme, Elo après son dernier match) donne **exactement** les mêmes variables
+que le calcul historique sans fuite : c'est vérifié par `tests/test_predict.py`.
+
 ## Résultats (étape 5)
 
 Évaluation sur le test (2024 → novembre 2026, 3 212 matchs jamais vus) :
