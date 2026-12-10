@@ -114,6 +114,40 @@ predictor.predict_proba("France", "Brazil", neutral=True, tournament="FIFA World
 L'« état actuel » d'une équipe (forme, Elo après son dernier match) donne **exactement** les mêmes variables
 que le calcul historique sans fuite : c'est vérifié par `tests/test_predict.py`.
 
+## Bonus 2 — API de prédiction (FastAPI)
+
+```powershell
+uvicorn src.api:app --port 8001
+```
+
+Documentation interactive (Swagger) : http://localhost:8001/docs
+
+| Méthode | Endpoint | Rôle |
+|---|---|---|
+| `POST` | `/predict` | probabilités H / D / A d'un match |
+| `GET` | `/teams?q=` | liste des 337 équipes (filtre optionnel) |
+| `GET` | `/teams/{team}` | état actuel d'une équipe (Elo, forme sur 5 et 10 matchs) |
+| `GET` | `/tournaments` | catégories de compétition acceptées |
+| `GET` | `/health` | état du service et date du dernier match connu |
+
+```powershell
+curl -X POST http://localhost:8001/predict -H "Content-Type: application/json" `
+     -d '{"home_team": "France", "away_team": "Gibraltar", "tournament": "UEFA Euro qualification"}'
+```
+
+```json
+{"home_team": "France", "away_team": "Gibraltar", "neutral": false, "tournament_category": "qualification",
+ "probabilities": {"home_win": 0.9839, "draw": 0.0155, "away_win": 0.0006}, "prediction": "H",
+ "home_elo": 2141.1, "away_elo": 1132.3, "data_until": "2026-11-17"}
+```
+
+- L'API utilise `proba_model.joblib`, la version **non pondérée** dont les probabilités sont fidèles aux
+  fréquences réelles (voir étape 5).
+- `tournament` accepte un nom de compétition du dataset (« FIFA World Cup ») ou une catégorie (`world_cup`).
+- Erreurs gérées : équipe inconnue → `404` avec suggestions (« Frnace » → « France ») ; même équipe deux fois ou
+  champ manquant → `422`. Le modèle et l'état des équipes sont chargés une seule fois au démarrage, qui
+  échoue avec un message explicite si le modèle n'a pas été entraîné.
+
 ## Résultats (étape 5)
 
 Évaluation sur le test (2024 → novembre 2026, 3 212 matchs jamais vus) :

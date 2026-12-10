@@ -10,8 +10,13 @@ nbconvert==7.18.0
 joblib==1.6.0
 scipy==1.18.1
 
+# Bonus : API
+fastapi==0.167.0
+uvicorn==0.56.0
+
 # Téléchargement des données
 requests==2.34.2
 
 # Tests
 pytest==9.2.0
+httpx2==2.18.1  # client HTTP du TestClient FastAPI
