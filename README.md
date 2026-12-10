@@ -36,6 +36,9 @@ python -m pytest                 # lance les tests
 | 2. Nettoyage et préparation | [`notebooks/02_preprocessing.ipynb`](notebooks/02_preprocessing.ipynb) → `data/processed/results_clean.csv` |
 | 3. Analyse statistique et visualisation | [`notebooks/03_analysis.ipynb`](notebooks/03_analysis.ipynb) → `reports/figures/` |
 | 4. Feature engineering et Machine Learning | [`notebooks/04_machine_learning.ipynb`](notebooks/04_machine_learning.ipynb) |
+| 5. Évaluation et optimisation | [`notebooks/05_evaluation.ipynb`](notebooks/05_evaluation.ipynb) → `models/` |
+
+> Le notebook 05 relance la recherche d'hyperparamètres : compter environ 6 minutes d'exécution.
 
 ## Structure
 
@@ -83,6 +86,30 @@ tests/             tests pytest
 
 Chaque garde-fou a été validé en réintroduisant volontairement la fuite correspondante : le test échoue.
 
+## Résultats (étape 5)
+
+Évaluation sur le test (2024 → novembre 2026, 3 212 matchs jamais vus) :
+
+| Modèle | Accuracy | F1 macro | Rappel du nul | Log loss |
+|---|---|---|---|---|
+| Référence naïve (toujours H) | 0,476 | 0,215 | 0 | — |
+| Régression logistique par défaut | 0,608 | 0,451 | 0,01 | 0,859 |
+| **Régression logistique optimisée (modèle retenu)** | 0,583 | **0,533** | **0,27** | 0,891 |
+| Même modèle sans pondération (probabilités) | 0,608 | 0,451 | 0,01 | **0,859** |
+
+![Matrice de confusion du modèle retenu](reports/figures/confusion_matrix_final.png)
+
+- **Optimisation :** `RandomizedSearchCV` avec `TimeSeriesSplit` (5 plis), 20 configurations par algorithme,
+  métrique F1 macro. Les quatre algorithmes retiennent `class_weight="balanced"` et finissent à égalité
+  (F1 macro 0,52-0,53) : la limite vient de l'information disponible, pas de l'algorithme.
+- **Le nul est la classe la plus difficile** : il n'a pas de signature propre (un match équilibré peut finir de
+  trois façons).
+- **Pondération et probabilités :** la pondération améliore les décisions mais déforme les probabilités. On
+  sauvegarde donc deux versions : `best_model.joblib` (classification) et `proba_model.joblib` (probabilités
+  fidèles aux fréquences réelles, qui donnent le bon vainqueur des 6 grandes finales de la période de test).
+- **Variable la plus influente :** l'écart Elo. Sans les variables Elo, le F1 macro tombe à 0,480.
+- Détails : `models/metrics.json`.
+
 ## Choix de nettoyage
 
 - **Scores manquants** = matchs programmés non joués → supprimés (aucun dans la version du 17/11/2026).
@@ -96,6 +123,9 @@ Chaque garde-fou a été validé en réintroduisant volontairement la fuite corr
 
 - **Ajout d'un classement Elo** comme variable, en plus des variables listées dans le sujet : un bilan brut
   ignore le niveau des adversaires (voir étape 3). L'Elo est calculé match après match, sans fuite.
+- **Gradient boosting optimisé avec `HistGradientBoostingClassifier`** (même algorithme, variables
+  discrétisées) au lieu de `GradientBoostingClassifier` : 10 à 50 fois plus rapide, ce qui rend la recherche
+  d'hyperparamètres réaliste. La comparaison avant / après est faite à implémentation égale.
 - **Étapes 4 et 5 dans deux notebooks** (`04_machine_learning`, `05_evaluation`) au lieu d'un seul
   `04_machine_learning` comme dans la structure indicative : un notebook et un commit par étape du sujet.
 

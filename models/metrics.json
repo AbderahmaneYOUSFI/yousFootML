@@ -1,0 +1,202 @@
+{
+  "final_model": "logistic_regression",
+  "selection": "best F1 macro in TimeSeriesSplit cross-validation (train only)",
+  "train_period": [
+    "2000-01-04",
+    "2023-12-16"
+  ],
+  "test_period": [
+    "2024-01-01",
+    "2026-11-17"
+  ],
+  "n_train": 22837,
+  "n_test": 3212,
+  "features": [
+    "home_elo",
+    "away_elo",
+    "home_wins_last5",
+    "home_draws_last5",
+    "home_losses_last5",
+    "home_goals_for_avg_last5",
+    "home_goals_against_avg_last5",
+    "home_wins_last10",
+    "home_draws_last10",
+    "home_losses_last10",
+    "home_goals_for_avg_last10",
+    "home_goals_against_avg_last10",
+    "home_matches_played",
+    "away_wins_last5",
+    "away_draws_last5",
+    "away_losses_last5",
+    "away_goals_for_avg_last5",
+    "away_goals_against_avg_last5",
+    "away_wins_last10",
+    "away_draws_last10",
+    "away_losses_last10",
+    "away_goals_for_avg_last10",
+    "away_goals_against_avg_last10",
+    "away_matches_played",
+    "elo_diff",
+    "goal_diff_avg_last5_diff",
+    "goal_diff_avg_last10_diff",
+    "neutral",
+    "tournament_category"
+  ],
+  "best_params": {
+    "logistic_regression": {
+      "alpha": 34.70266988650411,
+      "class_weight": "balanced"
+    },
+    "decision_tree": {
+      "class_weight": "balanced",
+      "criterion": "gini",
+      "max_depth": 5,
+      "min_samples_leaf": 64
+    },
+    "random_forest": {
+      "class_weight": "balanced",
+      "max_depth": 9,
+      "max_features": 0.3,
+      "min_samples_leaf": 8,
+      "n_estimators": 203
+    },
+    "gradient_boosting": {
+      "class_weight": "balanced",
+      "l2_regularization": 0.2934881747180381,
+      "learning_rate": 0.02077730198812756,
+      "max_iter": 180,
+      "max_leaf_nodes": 15,
+      "min_samples_leaf": 182
+    }
+  },
+  "cv_f1_macro": {
+    "logistic_regression": 0.5217,
+    "random_forest": 0.5198,
+    "decision_tree": 0.518,
+    "gradient_boosting": 0.5158
+  },
+  "test_metrics_before": {
+    "baseline_most_frequent": {
+      "accuracy": 0.4763,
+      "precision_macro": 0.1588,
+      "recall_macro": 0.3333,
+      "f1_macro": 0.2151,
+      "f1_weighted": 0.3074,
+      "log_loss": 18.8747
+    },
+    "logistic_regression": {
+      "accuracy": 0.6077,
+      "precision_macro": 0.4995,
+      "recall_macro": 0.5099,
+      "f1_macro": 0.4514,
+      "f1_weighted": 0.5306,
+      "log_loss": 0.8585
+    },
+    "decision_tree": {
+      "accuracy": 0.4626,
+      "precision_macro": 0.4253,
+      "recall_macro": 0.4246,
+      "f1_macro": 0.4249,
+      "f1_weighted": 0.4646,
+      "log_loss": 19.3684
+    },
+    "random_forest": {
+      "accuracy": 0.6034,
+      "precision_macro": 0.5125,
+      "recall_macro": 0.5117,
+      "f1_macro": 0.4757,
+      "f1_weighted": 0.5457,
+      "log_loss": 0.8867
+    },
+    "gradient_boosting": {
+      "accuracy": 0.6052,
+      "precision_macro": 0.4495,
+      "recall_macro": 0.5064,
+      "f1_macro": 0.4495,
+      "f1_weighted": 0.5289,
+      "log_loss": 0.8643
+    },
+    "gradient_boosting_hist": {
+      "accuracy": 0.6068,
+      "precision_macro": 0.5016,
+      "recall_macro": 0.5137,
+      "f1_macro": 0.4646,
+      "f1_weighted": 0.5392,
+      "log_loss": 0.8675
+    }
+  },
+  "test_metrics_after": {
+    "logistic_regression": {
+      "accuracy": 0.5825,
+      "precision_macro": 0.5301,
+      "recall_macro": 0.5387,
+      "f1_macro": 0.5325,
+      "f1_weighted": 0.5798,
+      "log_loss": 0.8913
+    },
+    "decision_tree": {
+      "accuracy": 0.5725,
+      "precision_macro": 0.515,
+      "recall_macro": 0.5235,
+      "f1_macro": 0.5181,
+      "f1_weighted": 0.5686,
+      "log_loss": 0.9148
+    },
+    "random_forest": {
+      "accuracy": 0.5788,
+      "precision_macro": 0.5313,
+      "recall_macro": 0.5369,
+      "f1_macro": 0.5333,
+      "f1_weighted": 0.5785,
+      "log_loss": 0.8931
+    },
+    "gradient_boosting": {
+      "accuracy": 0.5753,
+      "precision_macro": 0.5289,
+      "recall_macro": 0.5362,
+      "f1_macro": 0.5309,
+      "f1_weighted": 0.5754,
+      "log_loss": 0.8928
+    }
+  },
+  "test_per_class_final": {
+    "H": {
+      "precision": 0.7257,
+      "recall": 0.683,
+      "f1": 0.7037,
+      "support": 1530
+    },
+    "D": {
+      "precision": 0.3009,
+      "recall": 0.2687,
+      "f1": 0.2839,
+      "support": 737
+    },
+    "A": {
+      "precision": 0.5637,
+      "recall": 0.6646,
+      "f1": 0.61,
+      "support": 945
+    }
+  },
+  "proba_model": {
+    "file": "proba_model.joblib",
+    "description": "same model without class weighting",
+    "test_metrics": {
+      "accuracy": 0.608,
+      "precision_macro": 0.5049,
+      "recall_macro": 0.5098,
+      "f1_macro": 0.4514,
+      "f1_weighted": 0.5307,
+      "log_loss": 0.8586
+    }
+  },
+  "ablation_without_elo": {
+    "accuracy": 0.5274,
+    "precision_macro": 0.4804,
+    "recall_macro": 0.49,
+    "f1_macro": 0.4802,
+    "f1_weighted": 0.5237,
+    "log_loss": 0.977
+  }
+}
