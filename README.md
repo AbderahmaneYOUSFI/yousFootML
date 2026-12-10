@@ -35,6 +35,7 @@ python -m pytest                 # lance les tests
 | 1. Importation et exploration | [`notebooks/01_exploration.ipynb`](notebooks/01_exploration.ipynb) |
 | 2. Nettoyage et préparation | [`notebooks/02_preprocessing.ipynb`](notebooks/02_preprocessing.ipynb) → `data/processed/results_clean.csv` |
 | 3. Analyse statistique et visualisation | [`notebooks/03_analysis.ipynb`](notebooks/03_analysis.ipynb) → `reports/figures/` |
+| 4. Feature engineering et Machine Learning | [`notebooks/04_machine_learning.ipynb`](notebooks/04_machine_learning.ipynb) |
 
 ## Structure
 
@@ -59,6 +60,29 @@ tests/             tests pytest
 - **Buts :** plus de 4 par match avant 1960, stable autour de 2,75 depuis 1990.
 - **Équipes :** le Brésil compte le plus de victoires (676) ; l'Angleterre a marqué le plus de buts (2 420).
 
+## Modélisation (étape 4)
+
+- **Variables (29), toutes calculées sur les matchs antérieurs uniquement :** victoires, nuls, défaites et
+  moyennes de buts marqués / encaissés sur les 5 et 10 derniers matchs, nombre de matchs joués, classement Elo
+  avant le match, écarts domicile − extérieur, terrain neutre, catégorie de compétition.
+- **Découpage chronologique :** entraînement 2000-2023 (22 837 matchs), test 2024 → novembre 2026 (3 212 matchs).
+- **Pipelines scikit-learn** (imputation, standardisation, one-hot) ajustés sur le train seulement.
+- **Modèles :** régression logistique, arbre de décision, forêt aléatoire, gradient boosting, et une
+  référence naïve (toujours « victoire à domicile », 47,6 % d'accuracy).
+
+### Garanties anti-fuite (testées)
+
+| Règle | Test |
+|---|---|
+| Les variables d'un match ne dépendent pas de son score ni des matchs suivants | `test_features_do_not_change_when_current_or_future_scores_change` |
+| Fenêtres glissantes décalées (`shift(1)`) | `test_form_features_only_use_previous_matches` |
+| Deux matchs d'une équipe le même jour ne se voient pas | `test_matches_on_the_same_day_do_not_see_each_other`, `test_elo_same_day_matches_use_ratings_from_start_of_day` |
+| Aucun score final parmi les variables | `test_feature_columns_never_include_final_scores` |
+| Découpage chronologique | `test_chronological_split` |
+| Encodeur et scaler ajustés sur le train seulement | `test_preprocessing_is_fitted_on_training_data_only` |
+
+Chaque garde-fou a été validé en réintroduisant volontairement la fuite correspondante : le test échoue.
+
 ## Choix de nettoyage
 
 - **Scores manquants** = matchs programmés non joués → supprimés (aucun dans la version du 17/11/2026).
@@ -69,6 +93,11 @@ tests/             tests pytest
 - **Noms d'équipes** : `results.csv` utilise déjà le nom actuel de chaque équipe, aucune harmonisation nécessaire.
 
 ## Écarts assumés par rapport au sujet
+
+- **Ajout d'un classement Elo** comme variable, en plus des variables listées dans le sujet : un bilan brut
+  ignore le niveau des adversaires (voir étape 3). L'Elo est calculé match après match, sans fuite.
+- **Étapes 4 et 5 dans deux notebooks** (`04_machine_learning`, `05_evaluation`) au lieu d'un seul
+  `04_machine_learning` comme dans la structure indicative : un notebook et un commit par étape du sujet.
 
 - `requirements.txt` liste les dépendances directes avec leur version exacte plutôt qu'un `pip freeze`
   complet : le fichier reste lisible et l'installation reproductible.
