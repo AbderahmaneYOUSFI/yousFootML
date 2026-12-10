@@ -22,6 +22,18 @@ pip install -r requirements.txt
 
 Sous Linux/macOS : `source .venv/bin/activate`.
 
+## Exécution
+
+```powershell
+python -m src.download_data      # télécharge les 4 CSV dans data/raw/ (--force pour rafraîchir)
+jupyter notebook                 # puis ouvrir les notebooks dans l'ordre
+python -m pytest                 # lance les tests
+```
+
+| Étape du sujet | Notebook |
+|---|---|
+| 1. Importation et exploration | [`notebooks/01_exploration.ipynb`](notebooks/01_exploration.ipynb) |
+
 ## Structure
 
 ```
