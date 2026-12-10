@@ -4,6 +4,7 @@ Usage:
     python -m src.pipeline                 # full run (~6 min, 20 configurations per algorithm)
     python -m src.pipeline --n-iter 5      # quicker search
     python -m src.pipeline --skip-download # reuse data/raw/ (offline)
+    python -m src.pipeline --sqlite        # also store the cleaned data in data/football.db
 
 Outputs: data/processed/results_clean.csv, models/best_model.joblib, models/proba_model.joblib,
 models/metrics.json.
@@ -26,7 +27,7 @@ from src.training import train_and_evaluate
 MODELS_DIR = PROJECT_ROOT / "models"
 
 
-def run(n_iter: int = 20, skip_download: bool = False,
+def run(n_iter: int = 20, skip_download: bool = False, sqlite: bool = False,
         models_dir: Path = MODELS_DIR, log=print) -> dict:
     start = time.perf_counter()
 
@@ -41,6 +42,9 @@ def run(n_iter: int = 20, skip_download: bool = False,
     clean = pp.clean_results(pp.load_raw_results(raw_path))
     pp.save_clean_results(clean)
     log(f"  {len(clean)} matches -> {pp.CLEAN_RESULTS_PATH.relative_to(PROJECT_ROOT)}")
+    if sqlite:
+        from src.database import save_to_sqlite
+        log(f"  SQLite -> {save_to_sqlite(clean).relative_to(PROJECT_ROOT)}")
 
     log("3/5 Features")
     data = ft.build_match_features(clean)
@@ -64,11 +68,12 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="Reproduce cleaning, training and evaluation.")
     parser.add_argument("--n-iter", type=int, default=20, help="configurations tested per algorithm")
     parser.add_argument("--skip-download", action="store_true", help="reuse the CSV files in data/raw/")
+    parser.add_argument("--sqlite", action="store_true", help="also store cleaned data in data/football.db")
     args = parser.parse_args(argv)
     if args.n_iter < 1:
         parser.error("--n-iter must be >= 1")
     try:
-        run(n_iter=args.n_iter, skip_download=args.skip_download)
+        run(n_iter=args.n_iter, skip_download=args.skip_download, sqlite=args.sqlite)
     except (FileNotFoundError, ValueError, OSError) as error:
         print(f"Error: {error}", file=sys.stderr)
         return 1

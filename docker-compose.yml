@@ -1,0 +1,47 @@
+# docker compose up --build              -> API (8001) + dashboard (8501)
+# docker compose run --rm pipeline       -> retélécharge, nettoie, réentraîne et évalue (≈ 5 min)
+name: yousfootml
+
+x-app: &app
+  build: .
+  image: yousfootml:latest
+  restart: unless-stopped
+
+services:
+  api:
+    <<: *app
+    container_name: yousfootml-api
+    command: ["uvicorn", "src.api:app", "--host", "0.0.0.0", "--port", "8001"]
+    ports:
+      - "8001:8001"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  dashboard:
+    <<: *app
+    container_name: yousfootml-dashboard
+    command: ["streamlit", "run", "app/dashboard.py", "--server.port", "8501", "--server.address", "0.0.0.0",
+              "--server.headless", "true", "--browser.gatherUsageStats", "false"]
+    ports:
+      - "8501:8501"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8501/_stcore/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  # Service ponctuel (profil « train ») : reproduit tout le pipeline et écrit dans ./data et ./models.
+  # Redémarrer ensuite api et dashboard pour qu'ils chargent le nouveau modèle.
+  pipeline:
+    <<: *app
+    restart: "no"
+    profiles: ["train"]
+    command: ["python", "-m", "src.pipeline", "--sqlite"]
+    volumes:
+      - ./data:/app/data
+      - ./models:/app/models

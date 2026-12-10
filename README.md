@@ -171,6 +171,51 @@ Tous les graphiques sont interactifs (Plotly : survol, zoom, sélection dans la 
 Les calculs sont dans `src/dashboard_data.py` (tests unitaires) ; l'application elle-même est testée de bout en
 bout sans navigateur avec `streamlit.testing` (`tests/test_dashboard_app.py`).
 
+## Bonus 4 — Persistance SQLite et déploiement Docker
+
+### SQLite
+
+```powershell
+python -m src.database                                   # crée data/football.db depuis le CSV nettoyé
+python -m src.database top_teams_by_wins                 # exécute une requête nommée
+python -m src.database team_results_by_year --param team=France
+python -m src.database head_to_head --param team_a=France --param team_b=Germany
+```
+
+La base contient la table `matches` (données nettoyées, index sur la date, les équipes et la compétition) et
+la vue `team_matches` (une ligne par match et par équipe), qui ramène les statistiques par équipe à de simples
+agrégats SQL. Les requêtes sont dans [`sql/queries.sql`](sql/queries.sql) : équipes les plus victorieuses,
+buts par décennie, résultats selon le terrain, compétitions les plus prolifiques, plus larges victoires, bilan
+annuel d'une équipe, confrontations directes. Elles retrouvent exactement les chiffres calculés avec Pandas à
+l'étape 3 (ex. : 676 victoires pour le Brésil ; 50,8 % / 22,8 % / 26,5 % de H / D / A à domicile).
+
+### Docker
+
+Prérequis : Docker Desktop (ou Docker Engine + Compose v2).
+
+```powershell
+docker compose up --build -d        # construit l'image et lance l'API et le dashboard
+docker compose ps                   # les deux services doivent être « healthy »
+```
+
+| Service | URL |
+|---|---|
+| API (Swagger) | http://localhost:8001/docs |
+| Dashboard | http://localhost:8501 |
+
+```powershell
+docker compose run --rm pipeline    # réentraîne tout (téléchargement → évaluation), écrit dans ./data et ./models
+docker compose restart api dashboard  # recharge le nouveau modèle
+docker compose down                 # arrête et supprime les conteneurs
+```
+
+- Une seule image (`python:3.13-slim`) sert les trois usages ; le conteneur tourne avec un utilisateur
+  non-root.
+- Les données nettoyées et les modèles sont versionnés : l'image démarre **sans téléchargement ni
+  réentraînement**.
+- Le service `pipeline` (profil `train`) n'est lancé qu'à la demande.
+- Ports choisis pour ne pas entrer en conflit avec d'autres services courants (8000, 5432…).
+
 ## Résultats (étape 5)
 
 Évaluation sur le test (2024 → novembre 2026, 3 212 matchs jamais vus) :

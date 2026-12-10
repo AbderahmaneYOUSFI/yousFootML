@@ -1,0 +1,13 @@
+.git/
+.venv/
+**/__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+brief/
+CONTEXT.md
+data/raw/
+data/football.db
+notebooks/
+reports/
+tests/
+*.md
