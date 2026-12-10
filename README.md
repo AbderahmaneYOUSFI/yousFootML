@@ -34,6 +34,7 @@ python -m pytest                 # lance les tests
 |---|---|
 | 1. Importation et exploration | [`notebooks/01_exploration.ipynb`](notebooks/01_exploration.ipynb) |
 | 2. Nettoyage et préparation | [`notebooks/02_preprocessing.ipynb`](notebooks/02_preprocessing.ipynb) → `data/processed/results_clean.csv` |
+| 3. Analyse statistique et visualisation | [`notebooks/03_analysis.ipynb`](notebooks/03_analysis.ipynb) → `reports/figures/` |
 
 ## Structure
 
@@ -46,6 +47,17 @@ models/            modèles entraînés et métriques
 reports/figures/   graphiques exportés
 tests/             tests pytest
 ```
+
+## Principaux résultats de l'analyse (étape 3)
+
+| | |
+|---|---|
+| ![Issue des matchs selon le terrain](reports/figures/results_by_venue.png) | ![Buts par match](reports/figures/goals_per_match_by_year.png) |
+
+- **Avantage du terrain :** 51 % de victoires à domicile contre 26 % à l'extérieur ; 44 % contre 34 % sur terrain neutre.
+- **Le nul est minoritaire** (22,7 %) et presque indépendant du terrain : la classe la plus difficile à prédire.
+- **Buts :** plus de 4 par match avant 1960, stable autour de 2,75 depuis 1990.
+- **Équipes :** le Brésil compte le plus de victoires (676) ; l'Angleterre a marqué le plus de buts (2 420).
 
 ## Choix de nettoyage
 
