@@ -33,6 +33,7 @@ python -m pytest                 # lance les tests
 | Étape du sujet | Notebook |
 |---|---|
 | 1. Importation et exploration | [`notebooks/01_exploration.ipynb`](notebooks/01_exploration.ipynb) |
+| 2. Nettoyage et préparation | [`notebooks/02_preprocessing.ipynb`](notebooks/02_preprocessing.ipynb) → `data/processed/results_clean.csv` |
 
 ## Structure
 
@@ -45,6 +46,15 @@ models/            modèles entraînés et métriques
 reports/figures/   graphiques exportés
 tests/             tests pytest
 ```
+
+## Choix de nettoyage
+
+- **Scores manquants** = matchs programmés non joués → supprimés (aucun dans la version du 17/11/2026).
+- **Doublons** : aucun doublon exact ; le seul doublon sur (date, équipes) correspond à deux matchs réels
+  joués le même jour avec des scores différents → conservé.
+- **Scores aberrants** (règle de Tukey sur le total de buts) : signalés dans `score_outlier` mais **conservés**,
+  car ce sont des matchs réels (ex. Australie 31-0 Samoa américaines, record homologué).
+- **Noms d'équipes** : `results.csv` utilise déjà le nom actuel de chaque équipe, aucune harmonisation nécessaire.
 
 ## Écarts assumés par rapport au sujet
 
