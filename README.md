@@ -148,6 +148,29 @@ curl -X POST http://localhost:8001/predict -H "Content-Type: application/json" `
   champ manquant → `422`. Le modèle et l'état des équipes sont chargés une seule fois au démarrage, qui
   échoue avec un message explicite si le modèle n'a pas été entraîné.
 
+## Bonus 3 — Dashboard interactif (Streamlit)
+
+```powershell
+streamlit run app/dashboard.py --server.port 8501
+```
+
+Puis ouvrir http://localhost:8501. Trois onglets, avec un filtre de période dans la barre latérale :
+
+- **Équipe** : bilan (matchs, victoires, nuls, défaites, buts), résultats par année, évolution du classement
+  Elo, buts marqués / encaissés, résultats selon le terrain, derniers matchs et adversaires les plus fréquents ;
+- **Comparer des équipes** (2 à 6) : tableau comparatif, courbes Elo, taux de victoire par décennie et, pour
+  deux équipes, leurs confrontations directes ;
+- **Prédire un match** : probabilités H / D / A du modèle et ce que le modèle sait des deux équipes.
+
+Tous les graphiques sont interactifs (Plotly : survol, zoom, sélection dans la légende).
+
+| Équipe | Comparaison | Prédiction |
+|---|---|---|
+| ![Onglet équipe](reports/figures/dashboard_team.png) | ![Onglet comparaison](reports/figures/dashboard_compare.png) | ![Onglet prédiction](reports/figures/dashboard_predict.png) |
+
+Les calculs sont dans `src/dashboard_data.py` (tests unitaires) ; l'application elle-même est testée de bout en
+bout sans navigateur avec `streamlit.testing` (`tests/test_dashboard_app.py`).
+
 ## Résultats (étape 5)
 
 Évaluation sur le test (2024 → novembre 2026, 3 212 matchs jamais vus) :
