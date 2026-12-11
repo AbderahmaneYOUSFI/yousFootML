@@ -1,23 +1,56 @@
-# yousFootML — Prédire l'issue des matchs internationaux de football
+<div align="center">
+
+# yousFootML
+
+**Prédire l'issue des matchs internationaux de football**
 
 Analyse de 50 093 matchs internationaux (1872 → novembre 2026) et modèle de Machine Learning qui prédit
 l'issue d'un match : **H** (victoire à domicile), **D** (nul) ou **A** (victoire à l'extérieur).
 
-**En bref**
+![Python](https://img.shields.io/badge/Python-3.9%2B-257de0?style=flat-square&logo=python&logoColor=white)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-1.10-257de0?style=flat-square&logo=scikitlearn&logoColor=white)
+![pandas](https://img.shields.io/badge/pandas-3.1-257de0?style=flat-square&logo=pandas&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-API-257de0?style=flat-square&logo=fastapi&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-dashboard-257de0?style=flat-square&logo=streamlit&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-compose-257de0?style=flat-square&logo=docker&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-94%20passed-008a17?style=flat-square&logo=pytest&logoColor=white)
+![Données](https://img.shields.io/badge/donn%C3%A9es-CC0-666666?style=flat-square)
+
+<img src="reports/figures/dashboard_predict.png" alt="Dashboard : prédiction d'un match" width="820">
+
+</div>
+
+## En bref
+
+| Accuracy (test 2024-2026) | F1 macro | Référence naïve | Variables sans fuite | Tests |
+|:---:|:---:|:---:|:---:|:---:|
+| **58 à 61 %** | **0,533** | 47,6 % | **29** | **94** |
+
 - 5 notebooks documentés, un par étape du sujet, exécutés de bout en bout ;
 - 29 variables **sans fuite de données** (forme récente, moyennes de buts, classement Elo…), avec des tests
   qui le prouvent ;
-- sur 2024-2026 (matchs jamais vus) : **58 à 61 % d'accuracy** selon la version du modèle, contre 47,6 % pour la
-  référence naïve ; F1 macro 0,533 ;
+- sur 2024-2026 (matchs jamais vus) : 58 à 61 % d'accuracy selon la version du modèle, contre 47,6 % pour la
+  référence naïve ;
 - les 4 bonus : script d'automatisation, API FastAPI, dashboard Streamlit, SQLite + Docker ;
-- **94 tests** (pytest), dont des tests d'intégration de l'API et du dashboard.
+- 94 tests (pytest), dont des tests d'intégration de l'API et du dashboard.
 
-| Démarrage rapide | Commande |
+## Démarrage rapide
+
+| Objectif | Commande |
 |---|---|
 | Tout lancer avec Docker | `docker compose up --build -d` → API http://localhost:8001/docs, dashboard http://localhost:8501 |
 | Installer en local | `python -m venv .venv` puis `.venv\Scripts\activate` et `pip install -r requirements.txt` |
 | Reproduire nettoyage + entraînement + évaluation | `python -m src.pipeline` |
 | Lancer les tests | `python -m pytest` |
+
+```text
+data/raw ──► nettoyage ──► variables sans fuite ──► recherche d'hyperparamètres ──► models/*.joblib
+             (étape 2)     (forme, buts, Elo)       (TimeSeriesSplit, F1 macro)          │
+                 │                                                                       ├──► API FastAPI (8001)
+                 └──► SQLite + requêtes SQL                                              └──► Dashboard Streamlit (8501)
+```
+
+---
 
 ## Sommaire
 
@@ -32,6 +65,8 @@ l'issue d'un match : **H** (victoire à domicile), **D** (nul) ou **A** (victoir
 9. [Tests](#tests)
 10. [Traçabilité exigences → livrables](#traçabilité-exigences--livrables)
 11. [Écarts assumés par rapport au sujet](#écarts-assumés-par-rapport-au-sujet)
+
+---
 
 ## Données
 
@@ -107,6 +142,8 @@ Dockerfile, docker-compose.yml
 - **Noms d'équipes** : `results.csv` utilise déjà le nom actuel de chaque équipe, aucune harmonisation nécessaire.
 - Colonnes créées : `result` (H/D/A), `total_goals`, `goal_diff`, `year`.
 
+---
+
 ## Étape 3 — Analyse statistique
 
 | | |
@@ -170,6 +207,8 @@ Chaque garde-fou a été validé en réintroduisant volontairement la fuite corr
 - **Limites** (détaillées dans le notebook 05) : pas d'information sur les effectifs, tirs au but comptés comme
   nuls, équipes à faible historique, avantage du terrain binaire, effet d'ancienneté (`matches_played`).
 - Détails : `models/metrics.json`.
+
+---
 
 ## Bonus 1 — Automatisation et modèle réutilisable
 
@@ -304,6 +343,8 @@ docker compose down                   # arrête et supprime les conteneurs
 - Vérifié sur un **clone neuf** du dépôt : construction, services « healthy », API et dashboard opérationnels ;
   le service `pipeline` a aussi été exécuté dans le conteneur.
 
+---
+
 ## Tests
 
 ```powershell
@@ -344,6 +385,8 @@ python -m pytest          # 94 tests, environ 30 s
 | Variables influentes, limites, exemples de prédictions | notebook 05 (section 5.4) |
 | Données séparées chronologiquement, historique sans fuite, pas de score final | [garanties anti-fuite](#garanties-anti-fuite-testées) |
 | Bonus : dashboard, API, persistance, déploiement, automatisation | sections Bonus 1 à 4 |
+
+---
 
 ## Écarts assumés par rapport au sujet
 
