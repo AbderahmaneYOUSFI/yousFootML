@@ -14,6 +14,7 @@ if str(PROJECT_ROOT) not in sys.path:
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
+import plotly.io as pio
 import streamlit as st
 
 from src import dashboard_data as dd
@@ -21,9 +22,59 @@ from src import features as ft
 from src.predict import Predictor
 from src.preprocessing import CLEAN_RESULTS_PATH, load_clean_results
 
-st.set_page_config(page_title="yousFootML", page_icon="⚽", layout="wide")
+st.set_page_config(page_title="yousFootML", layout="wide")
 
-OUTCOME_COLORS = {"W": "#2a9d8f", "D": "#e9c46a", "L": "#e76f51"}
+# --- visual style -------------------------------------------------------------------------------
+# Palette validated with a colour-vision-deficiency checker. Outcomes are a polarity
+# (win / draw / loss): two opposite hues around a neutral gray. Teams are identities: fixed
+# categorical order, each team keeps its colour whatever its position in the selection.
+
+INK, INK_SECONDARY = "#191919", "#666666"
+GRID, AXIS, SURFACE = "#e7e7e7", "#c2c2c2", "#ffffff"
+SERIES = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17"]
+FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
+
+pio.templates["yousfoot"] = go.layout.Template(layout=go.Layout(
+    font=dict(family=FONT, size=13, color=INK_SECONDARY),
+    title=dict(font=dict(size=15, color=INK), x=0, xanchor="left", pad=dict(l=4)),
+    paper_bgcolor=SURFACE, plot_bgcolor=SURFACE, colorway=SERIES,
+    xaxis=dict(showgrid=False, linecolor=AXIS, ticks="", zeroline=False, title_font=dict(color=INK_SECONDARY)),
+    yaxis=dict(gridcolor=GRID, gridwidth=1, linecolor=AXIS, showline=False, ticks="", zeroline=False,
+               title_font=dict(color=INK_SECONDARY)),
+    legend=dict(orientation="h", yanchor="bottom", y=1.0, xanchor="right", x=1, title_text="",
+                font=dict(color=INK_SECONDARY)),
+    hoverlabel=dict(bgcolor=SURFACE, bordercolor=GRID, font=dict(family=FONT, color=INK)),
+    margin=dict(t=64, r=16, b=40, l=16), bargap=0.3, barcornerradius=4,
+))
+pio.templates.default = "yousfoot"
+
+
+def style_lines(fig: go.Figure, markers: bool = False) -> go.Figure:
+    """2px lines; markers (if any) at least 8px with a surface-coloured ring."""
+    fig.update_traces(line=dict(width=2, shape="linear"), selector=dict(type="scatter"))
+    if markers:
+        fig.update_traces(mode="lines+markers", marker=dict(size=8, line=dict(width=2, color=SURFACE)),
+                          selector=dict(type="scatter"))
+    return fig
+
+
+def style_bars(fig: go.Figure) -> go.Figure:
+    """2px surface gap between touching bar segments."""
+    return fig.update_traces(marker_line=dict(width=2, color=SURFACE), selector=dict(type="bar"))
+
+
+def team_colors(names: list[str]) -> dict[str, str]:
+    """One categorical slot per team, in selection order (adding a team never repaints the others)."""
+    return dict(zip(names, SERIES))
+
+
+def plot(container, fig: go.Figure) -> None:
+    """Render a figure with the shared style (no legend title: the legend items are self-explanatory)."""
+    fig.update_layout(legend_title_text="")
+    container.plotly_chart(fig, width="stretch")
+
+
+OUTCOME_COLORS = {"W": "#257de0", "D": "#8f8f8f", "L": "#ec4647"}
 OUTCOME_LABELS = {"W": "Victoires", "D": "Nuls", "L": "Défaites"}
 VENUE_LABELS = {"home": "Domicile", "away": "Extérieur", "neutral": "Terrain neutre"}
 CATEGORY_LABELS = {"friendly": "Match amical", "qualification": "Qualifications", "nations_league": "Ligue des nations",
@@ -59,7 +110,7 @@ def team_index(name: str) -> int:
 
 # --- sidebar ------------------------------------------------------------------------------------
 
-st.sidebar.title("⚽ yousFootML")
+st.sidebar.title("yousFootML")
 st.sidebar.caption(
     f"{len(matches):,} matchs internationaux, {matches['date'].min():%Y} → {matches['date'].max():%d/%m/%Y}".replace(",", " ")
 )
@@ -70,7 +121,7 @@ st.sidebar.markdown(
     "« Elo actuel » : note après le dernier match)."
 )
 
-tab_team, tab_compare, tab_predict = st.tabs(["📊 Équipe", "⚖️ Comparer des équipes", "🔮 Prédire un match"])
+tab_team, tab_compare, tab_predict = st.tabs(["Équipe", "Comparer des équipes", "Prédire un match"])
 
 
 # --- tab 1: one team ----------------------------------------------------------------------------
@@ -96,20 +147,24 @@ with tab_team:
                      x="year", y="matchs", color="issue", color_discrete_map=OUTCOME_COLORS,
                      labels={"year": "Année", "issue": "Issue"}, title="Résultats par année")
         fig.for_each_trace(lambda t: t.update(name=OUTCOME_LABELS[t.name]))
-        left.plotly_chart(fig, width="stretch")
+        fig.update_layout(bargap=0.15)
+        plot(left, style_bars(fig))
 
         fig = px.line(rows, x="date", y="elo", title="Évolution du classement Elo",
                       hover_data={"opponent": True, "goals_for": True, "goals_against": True, "tournament": True},
                       labels={"date": "Date", "elo": "Elo", "opponent": "Adversaire", "goals_for": "Buts pour",
                               "goals_against": "Buts contre", "tournament": "Compétition"})
-        right.plotly_chart(fig, width="stretch")
+        fig.update_traces(line_color=SERIES[0])
+        fig.update_layout(hovermode="x unified")
+        plot(right, style_lines(fig))
 
         left, right = st.columns(2)
         fig = go.Figure([
-            go.Scatter(x=yearly["year"], y=yearly["goals_for"], name="Marqués", mode="lines+markers"),
-            go.Scatter(x=yearly["year"], y=yearly["goals_against"], name="Encaissés", mode="lines+markers"),
-        ]).update_layout(title="Buts marqués et encaissés par année", xaxis_title="Année", yaxis_title="Buts")
-        left.plotly_chart(fig, width="stretch")
+            go.Scatter(x=yearly["year"], y=yearly["goals_for"], name="Marqués", line_color=SERIES[0]),
+            go.Scatter(x=yearly["year"], y=yearly["goals_against"], name="Encaissés", line_color=SERIES[1]),
+        ]).update_layout(title="Buts marqués et encaissés par année", xaxis_title="Année", yaxis_title="Buts",
+                         hovermode="x unified")
+        plot(left, style_lines(fig, markers=len(yearly) <= 40))
 
         venue = dd.results_by_venue(rows).rename(index=VENUE_LABELS)
         fig = px.bar(venue[dd.OUTCOMES].div(venue["matches"], axis=0).reset_index()
@@ -117,8 +172,10 @@ with tab_team:
                      x="part", y="venue", color="issue", orientation="h", color_discrete_map=OUTCOME_COLORS,
                      title="Résultats selon le terrain", labels={"venue": "", "part": "Part des matchs", "issue": "Issue"})
         fig.for_each_trace(lambda t: t.update(name=OUTCOME_LABELS[t.name]))
-        fig.update_xaxes(tickformat=".0%")
-        right.plotly_chart(fig, width="stretch")
+        fig.update_xaxes(tickformat=".0%", showgrid=True, gridcolor=GRID)
+        fig.update_yaxes(showgrid=False)
+        fig.update_layout(bargap=0.45)
+        plot(right, style_bars(fig))
 
         left, right = st.columns([3, 2])
         left.subheader("Derniers matchs")
@@ -160,17 +217,21 @@ with tab_compare:
 
         subset = long[long["team"].isin(selection) & long["year"].between(*years)]
         left, right = st.columns(2)
+        colors = team_colors(selection)
         fig = px.line(subset, x="date", y="elo", color="team", title="Classement Elo",
+                      color_discrete_map=colors, category_orders={"team": selection},
                       labels={"date": "Date", "elo": "Elo", "team": "Équipe"})
-        left.plotly_chart(fig, width="stretch")
+        plot(left, style_lines(fig))
 
         decade = subset.assign(decennie=subset["year"] // 10 * 10).groupby(["decennie", "team"])["outcome"].apply(
             lambda s: (s == "W").mean()).reset_index(name="win_rate")
         fig = px.bar(decade, x="decennie", y="win_rate", color="team", barmode="group",
+                     color_discrete_map=colors, category_orders={"team": selection},
                      title="Taux de victoire par décennie", labels={"decennie": "Décennie", "win_rate": "% victoires",
                                                                    "team": "Équipe"})
         fig.update_yaxes(tickformat=".0%")
-        right.plotly_chart(fig, width="stretch")
+        fig.update_layout(bargap=0.25, bargroupgap=0.1)
+        plot(right, fig)
 
         if len(selection) == 2:
             a, b = selection
@@ -221,11 +282,14 @@ with tab_predict:
         for column, key in zip((c1, c2, c3), ("H", "D", "A")):
             column.metric(labels[key], f"{proba[key]:.0%}")
         fig = go.Figure(go.Bar(x=[proba[k] for k in "HDA"], y=[labels[k] for k in "HDA"], orientation="h",
-                               marker_color=["#2a9d8f", "#e9c46a", "#e76f51"],
-                               text=[f"{proba[k]:.1%}" for k in "HDA"], textposition="auto"))
-        fig.update_layout(xaxis=dict(range=[0, 1], tickformat=".0%"), yaxis=dict(autorange="reversed"),
-                          height=250, margin=dict(t=10, b=10))
-        st.plotly_chart(fig, width="stretch")
+                               marker_color=[OUTCOME_COLORS["W"], OUTCOME_COLORS["D"], OUTCOME_COLORS["L"]],
+                               width=0.45, text=[f"{proba[k]:.1%}" for k in "HDA"], textposition="outside",
+                               textfont=dict(color=INK), cliponaxis=False,
+                               hovertemplate="%{y} : %{x:.1%}<extra></extra>"))
+        fig.update_layout(xaxis=dict(range=[0, 1], tickformat=".0%", showgrid=True, gridcolor=GRID),
+                          yaxis=dict(autorange="reversed", showgrid=False, ticksuffix="  ", color=INK),
+                          height=230, margin=dict(t=10, b=30, r=48))
+        plot(st, fig)
 
         state_home, state_away = predictor.team_state(home), predictor.team_state(away)
         indicators = {

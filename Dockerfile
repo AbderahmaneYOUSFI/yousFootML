@@ -15,6 +15,7 @@ RUN pip install -r requirements.txt
 # Code, données nettoyées et modèles entraînés (versionnés dans le dépôt : l'image démarre sans réentraînement).
 COPY src/ src/
 COPY app/ app/
+COPY .streamlit/ .streamlit/
 COPY sql/ sql/
 COPY models/ models/
 COPY data/processed/ data/processed/
