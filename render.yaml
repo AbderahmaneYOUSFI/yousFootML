@@ -13,5 +13,12 @@ services:
     runtime: docker
     plan: free
     dockerfilePath: ./Dockerfile
-    dockerCommand: sh -c "exec streamlit run app/dashboard.py --server.port ${PORT:-8501} --server.address 0.0.0.0 --server.headless true --browser.gatherUsageStats false"
+    # Render does not run dockerCommand through a shell: no quotes, no $PORT expansion.
+    # Streamlit reads its port from STREAMLIT_SERVER_PORT instead (10000 = Render's default PORT).
+    dockerCommand: streamlit run app/dashboard.py --server.address 0.0.0.0 --server.headless true --browser.gatherUsageStats false
+    envVars:
+      - key: STREAMLIT_SERVER_PORT
+        value: "10000"
+      - key: PORT
+        value: "10000"
     healthCheckPath: /_stcore/health
