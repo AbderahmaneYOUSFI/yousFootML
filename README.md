@@ -16,6 +16,10 @@ l'issue d'un match : **H** (victoire à domicile), **D** (nul) ou **A** (victoir
 ![Tests](https://img.shields.io/badge/tests-94%20passed-008a17?style=flat-square&logo=pytest&logoColor=white)
 ![Données](https://img.shields.io/badge/donn%C3%A9es-CC0-666666?style=flat-square)
 
+**[Dashboard en ligne](https://yousfootml-dashboard.onrender.com)** · [API (Swagger)](https://yousfootml-api.onrender.com/docs)
+
+<sub>Hébergé sur l'offre gratuite de Render : le premier chargement peut prendre ~30 s.</sub>
+
 <img src="reports/figures/dashboard_predict.png" alt="Dashboard : prédiction d'un match" width="820">
 
 </div>
