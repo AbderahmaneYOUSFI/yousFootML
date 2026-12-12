@@ -1,0 +1,17 @@
+# Render Blueprint: API (FastAPI) + dashboard (Streamlit) from the same Docker image.
+# Models and cleaned data are baked into the image; the training pipeline stays local.
+services:
+  - type: web
+    name: yousfootml-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+
+  - type: web
+    name: yousfootml-dashboard
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerCommand: sh -c "exec streamlit run app/dashboard.py --server.port ${PORT:-8501} --server.address 0.0.0.0 --server.headless true --browser.gatherUsageStats false"
+    healthCheckPath: /_stcore/health

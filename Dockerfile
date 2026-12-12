@@ -28,4 +28,5 @@ USER appuser
 EXPOSE 8001 8501
 
 # Par défaut : l'API. docker-compose.yml lance aussi le dashboard et, sur demande, le pipeline.
-CMD ["uvicorn", "src.api:app", "--host", "0.0.0.0", "--port", "8001"]
+# PORT est fourni par les hébergeurs (Render) ; 8001 en local.
+CMD ["sh", "-c", "exec uvicorn src.api:app --host 0.0.0.0 --port ${PORT:-8001}"]
